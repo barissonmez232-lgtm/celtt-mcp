@@ -27,6 +27,9 @@ You stay in control. The assistant is instructed to ask you before it adds anyth
 | `get_lab_results` | Your individual results, newest first. Filter by test name (`ferritin`) or date range | read (always on) |
 | `get_insights` | Flags your latest out-of-range values and values moving steadily in one direction, so you do not have to ask | read (always on) |
 | `get_timeline` | One chronological view: labs, document titles, treatments, reminders and your current medication | **Timeline** permission |
+| `list_dicom_studies` | Your uploaded DICOM studies with the detected type (PET/CT, chest CT, X-ray, MRI…) | **DICOM** permission |
+| `get_dicom_study` | The series of one study (modality, description, slice count). No patient identity tags | **DICOM** permission |
+| `get_dicom_image` | One slice as a PNG image your assistant can look at | **DICOM** permission |
 | `add_lab_result` | Adds one lab result: test name, value, date, optional unit and reference range. Skips exact duplicates | **Write** permission |
 | `add_reminder` | Adds a follow-up reminder: title, date, optional notes and category (`medication`, `imaging`, `lab_test`, `doctor_checkup`, `treatment_followup`) | **Write** permission |
 
@@ -40,6 +43,7 @@ You choose what each key may do when you create it. You can make several keys, f
 |---|---|---|
 | Read labs | `list_lab_tests`, `get_lab_results`, `get_insights` | on |
 | Timeline | `get_timeline` | off |
+| DICOM | `list_dicom_studies`, `get_dicom_study`, `get_dicom_image` | off |
 | Write | `add_lab_result`, `add_reminder` | off |
 
 Write is **add only**: an assistant can add records but cannot edit or delete anything, and is limited to 50 additions per 24 hours. Records added this way are marked as coming from MCP.
@@ -65,7 +69,41 @@ Other clients: add a remote MCP server with the URL and the header below.
 | Auth header | `Authorization: Bearer celtt-mcp-…` |
 | Registry name | `com.celtt/health` |
 
-This repository holds documentation only. The server is hosted by Celtt.
+This repository holds documentation and the official `celtt-health` Agent Skill. The MCP server is hosted by Celtt.
+
+## Agent Skill (`celtt-health`)
+
+Pair Celtt MCP with the free **`celtt-health`** skill so your AI assistant follows clinical safety boundaries, asks for consent before live reads, avoids misinterpreting empty query responses, and runs five structured workflows:
+
+| Workflow | What it does |
+|---|---|
+| `celtt-health-review` | Latest panel snapshot, out-of-range highlights, and optional timeline context |
+| `celtt-lab-analysis` | Plain-language explanation of biomarkers using only the report's own reference intervals |
+| `celtt-trends` | Chronological comparisons with safe delta/percentage math and method/unit shift flags |
+| `celtt-doctor-prep` | De-identified appointment summary with 3–5 specific questions for your clinician |
+| `celtt-data-quality` | Audits missing dates, units, reference ranges, duplicates, and conflicting entries |
+
+### Install the skill (Codex, Claude Code & Antigravity)
+
+This repository ships the skill in both `.agents/skills/celtt-health` (Codex & Antigravity) and `.claude/skills/celtt-health` (Claude Code).
+
+- **Codex / Antigravity (CLI):**
+  ```bash
+  npx skills add barissonmez232-lgtm/celtt-mcp
+  ```
+- **Manual global install (pick your client):**
+  ```bash
+  git clone https://github.com/barissonmez232-lgtm/celtt-mcp.git /tmp/celtt-mcp
+
+  # Codex
+  mkdir -p ~/.agents/skills && cp -R /tmp/celtt-mcp/.agents/skills/celtt-health ~/.agents/skills/
+
+  # Claude Code
+  mkdir -p ~/.claude/skills && cp -R /tmp/celtt-mcp/.claude/skills/celtt-health ~/.claude/skills/
+
+  # Antigravity
+  mkdir -p ~/.gemini/config/skills && cp -R /tmp/celtt-mcp/.agents/skills/celtt-health ~/.gemini/config/skills/
+  ```
 
 ## Security and privacy
 
